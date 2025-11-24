@@ -169,8 +169,8 @@ if (allJournals) {
 let currentTheme = JSON.parse(localStorage.getItem("preferences"))
   ? JSON.parse(localStorage.getItem("preferences")).theme
   : prefersDarkMode
-  ? themes.Dark
-  : themes.Light;
+    ? themes.Dark
+    : themes.Light;
 changeTheme(currentTheme);
 if (data && data.questions) {
   questions = data.questions;
@@ -343,40 +343,48 @@ function createQuestion(questionData, creating = false) {
   questionEditControlls.innerHTML = `
               <div>
                 <div class="positionControlls">
-                  <div class="downbtn ripple-button">
-                    <i class="fa-solid fa-angle-down"></i>
-                  </div>
-                  <div class="upbtn ripple-button">
-                    <i class="fa-solid fa-angle-up"></i>
+                  <div class="drag-handle" style="cursor: grab; padding: 5px; display: flex; align-items: center; justify-content: center; border-radius: 50%;">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="24px" height="24px">
+                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                      <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                      <g id="SVGRepo_iconCarrier"> 
+                        <g id="Interface / Drag_Vertical"> 
+                          <g id="Vector"> 
+                            <path d="M14 18C14 18.5523 14.4477 19 15 19C15.5523 19 16 18.5523 16 18C16 17.4477 15.5523 17 15 17C14.4477 17 14 17.4477 14 18Z" stroke="var(--textColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> 
+                            <path d="M8 18C8 18.5523 8.44772 19 9 19C9.55228 19 10 18.5523 10 18C10 17.4477 9.55228 17 9 17C8.44772 17 8 17.4477 8 18Z" stroke="var(--textColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> 
+                            <path d="M14 12C14 12.5523 14.4477 13 15 13C15.5523 13 16 12.5523 16 12C16 11.4477 15.5523 11 15 11C14.4477 11 14 11.4477 14 12Z" stroke="var(--textColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> 
+                            <path d="M8 12C8 12.5523 8.44772 13 9 13C9.55228 13 10 12.5523 10 12C10 11.4477 9.55228 11 9 11C8.44772 11 8 11.4477 8 12Z" stroke="var(--textColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> 
+                            <path d="M14 6C14 6.55228 14.4477 7 15 7C15.5523 7 16 6.55228 16 6C16 5.44772 15.5523 5 15 5C14.4477 5 14 5.44772 14 6Z" stroke="var(--textColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> 
+                            <path d="M8 6C8 6.55228 8.44772 7 9 7C9.55228 7 10 6.55228 10 6C10 5.44772 9.55228 5 9 5C8.44772 5 8 5.44772 8 6Z" stroke="var(--textColor)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path> 
+                          </g> 
+                        </g> 
+                      </g>
+                    </svg>
                   </div>
                 </div>
-                <div class="detailedEditBtn ripple-button ${
-                  !creating ? "" : "hidden"
-                }">
+                <div class="detailedEditBtn ripple-button ${!creating ? "" : "hidden"
+    }">
                   <i class="fa-solid fa-pen"></i>
                 </div>
                 <div class="detailedControlls ${creating ? "" : "hidden"}">
                   <div class="delete ripple-button">
                     <i class="fa-solid fa-trash"></i>
                   </div>
-                  ${
-                    creating
-                      ? ""
-                      : `<div class="cancle ripple-button">
+                  ${creating
+      ? ""
+      : `<div class="cancle ripple-button">
                           <i class="fa-solid fa-xmark"></i>
                         </div>`
-                  }
+    }
                   <div class="done ripple-button">
                     <i class="fa-solid fa-check"></i>
                   </div>
                 </div>
               </div>
-              <div class="detailedControllsContainer ${
-                creating ? "" : "hidden"
-              }">
-                  ${
-                    creating
-                      ? `<div class="id-input-container">
+              <div class="detailedControllsContainer ${creating ? "" : "hidden"
+    }">
+                  ${creating
+      ? `<div class="id-input-container">
                       <input
                         type="text"
                         name=""
@@ -387,8 +395,8 @@ function createQuestion(questionData, creating = false) {
                         <i class="fa-solid fa-question"></i>
                       </div>
                     </div>`
-                      : ""
-                  }
+      : ""
+    }
                 <input
                   type="text"
                   name=""
@@ -400,9 +408,8 @@ function createQuestion(questionData, creating = false) {
   switch (type) {
     case "small-text":
       questionContainer.innerHTML = `
-        <input type="text" placeholder="${questionData.lable}" id="${
-        questionData.id
-      }" value = "${questionData.value ? questionData.value : ""}"/>
+        <input type="text" placeholder="${questionData.lable}" id="${questionData.id
+        }" value = "${questionData.value ? questionData.value : ""}"/>
       `;
       questionContainer
         .getElementsByTagName("input")[0]
@@ -416,9 +423,8 @@ function createQuestion(questionData, creating = false) {
         <div class="yes-no-button" id=${questionData.id}>
         <div class="No">No</div>
           <div class="yes">Yes</div>
-          <div class="indicator ${
-            questionData.value == true ? "" : "indicator-off"
-          }"></div>
+          <div class="indicator ${questionData.value == true ? "" : "indicator-off"
+        }"></div>
         </div>
         `;
       break;
@@ -441,21 +447,16 @@ function createQuestion(questionData, creating = false) {
             />
           </div>
           <div class="emojiEdit ${creating ? "" : "hidden"}">
-                <input type="text" class="emojiInput" value="${
-                  questionData.emotes[0]
-                }"/>
-                <input type="text" class="emojiInput" value="${
-                  questionData.emotes[1]
-                }"/>
-                <input type="text" class="emojiInput" value="${
-                  questionData.emotes[2]
-                }"/>
-                <input type="text" class="emojiInput" value="${
-                  questionData.emotes[3]
-                }"/>
-                <input type="text" class="emojiInput" value="${
-                  questionData.emotes[4]
-                }"/>
+                <input type="text" class="emojiInput" value="${questionData.emotes[0]
+        }"/>
+                <input type="text" class="emojiInput" value="${questionData.emotes[1]
+        }"/>
+                <input type="text" class="emojiInput" value="${questionData.emotes[2]
+        }"/>
+                <input type="text" class="emojiInput" value="${questionData.emotes[3]
+        }"/>
+                <input type="text" class="emojiInput" value="${questionData.emotes[4]
+        }"/>
           </div>
         `;
       break;
@@ -483,8 +484,8 @@ function createQuestion(questionData, creating = false) {
     questionContainer.getElementsByClassName("star-input")[0];
   let emojiSlider = questionContainer.getElementsByClassName("emojiSlider")[0];
   let emojiInputs = questionContainer.getElementsByClassName("emojiInput");
-  let upBtn = questionEditControlls.getElementsByClassName("upbtn")[0];
-  let downBtn = questionEditControlls.getElementsByClassName("downbtn")[0];
+  // let upBtn = questionEditControlls.getElementsByClassName("upbtn")[0];
+  // let downBtn = questionEditControlls.getElementsByClassName("downbtn")[0];
   let detailedEditBtn =
     questionEditControlls.getElementsByClassName("detailedEditBtn")[0];
   let deleteBtn = questionEditControlls.getElementsByClassName("delete")[0];
@@ -534,7 +535,7 @@ function createQuestion(questionData, creating = false) {
     idInfoBtn.addEventListener("mousedown", () => {
       warningPupup(
         'Think of the question ID as a special code, such as "books" for a question about books. This code helps us organize and identify your questions within the app.',
-        () => {},
+        () => { },
         true
       );
     });
@@ -586,7 +587,7 @@ function createQuestion(questionData, creating = false) {
   doneBtn.addEventListener("mousedown", () => {
     setTimeout(() => {
       if (editQuestions[questionData.id].id == NEWQUESTIONID) {
-        warningPupup("Please Enter a Valid ID", (e) => {}, true);
+        warningPupup("Please Enter a Valid ID", (e) => { }, true);
       } else {
         detailedEditBtn.classList.remove("hidden");
         questionDetailedControlls.classList.add("hidden");
@@ -599,14 +600,26 @@ function createQuestion(questionData, creating = false) {
     question.remove();
     delete editQuestions[questionData.id];
     delete questionsDom[questionData.id];
+    reOrderQuestions(editQuestions);
+
+    Object.keys(editQuestions).forEach(key => {
+      if (questionsDom[key]) {
+        questionsDom[key].style.order = editQuestions[key].order;
+      }
+    });
+
     refreshQuestionStyling();
   });
-  upBtn.addEventListener("mousedown", () => {
-    questionOrderChangeUp(questionData.id);
-  });
-  downBtn.addEventListener("mousedown", () => {
-    questionOrderChangeDown(questionData.id);
-  });
+  // upBtn.addEventListener("mousedown", () => {
+  //   questionOrderChangeUp(questionData.id);
+  // });
+  // downBtn.addEventListener("mousedown", () => {
+  //   questionOrderChangeDown(questionData.id);
+  // });
+
+  questionEditControlls.addEventListener("mousedown", handleDragStart);
+  questionEditControlls.addEventListener("touchstart", handleDragStart, { passive: false });
+
   detailedEditBtn.addEventListener("mousedown", () => {
     setTimeout(() => {
       detailedEditBtn.classList.add("hidden");
@@ -844,31 +857,28 @@ function populateCalander(month, year) {
   for (let i = prevMonthDays - firstDateDay + 1; i <= prevMonthDays; i++) {
     let dayContainer = document.createElement("div");
     daysDom = `
-    <div class="day otherMonthDay ${
-      selectedDate == i &&
-      getMonthYearNumber(month - 1, currentYear).month == selectedMonth &&
-      getMonthYearNumber(month - 1, currentYear).year == selectedYear
+    <div class="day otherMonthDay ${selectedDate == i &&
+        getMonthYearNumber(month - 1, currentYear).month == selectedMonth &&
+        getMonthYearNumber(month - 1, currentYear).year == selectedYear
         ? "selectedDay"
         : ""
-    } ${
-      allJournals.hasOwnProperty(previousMonthString)
+      } ${allJournals.hasOwnProperty(previousMonthString)
         ? allJournals[previousMonthString][
-            i +
-              ":" +
-              getMonthYearNumber(month - 1, selectedYear).month +
-              ":" +
-              getMonthYearNumber(month - 1, currentYear).year
-          ]
+          i +
+          ":" +
+          getMonthYearNumber(month - 1, selectedYear).month +
+          ":" +
+          getMonthYearNumber(month - 1, currentYear).year
+        ]
           ? "trackedDay"
           : ""
         : ""
-    }" id="${
-      i +
+      }" id="${i +
       ":" +
       getMonthYearNumber(month - 1, currentYear).month +
       ":" +
       getMonthYearNumber(month - 1, currentYear).year
-    }">${i}</div>
+      }">${i}</div>
     `;
     dayContainer.innerHTML = daysDom;
     daysContainer.appendChild(dayContainer);
@@ -876,17 +886,15 @@ function populateCalander(month, year) {
   for (let i = 1; i <= daysInMonth; i++) {
     let dayContainer = document.createElement("div");
     daysDom = `
-    <div class="day ${
-      selectedDate == i && month == selectedMonth && year == selectedYear
+    <div class="day ${selectedDate == i && month == selectedMonth && year == selectedYear
         ? "selectedDay"
         : ""
-    } ${
-      allJournals.hasOwnProperty(currentMonthString)
+      } ${allJournals.hasOwnProperty(currentMonthString)
         ? allJournals[currentMonthString][i + ":" + month + ":" + year]
           ? "trackedDay"
           : ""
         : ""
-    }"
+      }"
     id="${i + ":" + month + ":" + year}">${i}</div>
     `;
     dayContainer.innerHTML = daysDom;
@@ -898,32 +906,29 @@ function populateCalander(month, year) {
   for (let i = 1; i <= 6 - lastDateDay; i++) {
     let dayContainer = document.createElement("div");
     daysDom = `
-    <div class="day otherMonthDay ${
-      selectedDate == i &&
-      getMonthYearNumber(month + 1, currentYear).month == selectedMonth &&
-      getMonthYearNumber(month + 1, currentYear).year == selectedYear
+    <div class="day otherMonthDay ${selectedDate == i &&
+        getMonthYearNumber(month + 1, currentYear).month == selectedMonth &&
+        getMonthYearNumber(month + 1, currentYear).year == selectedYear
         ? "selectedDay"
         : ""
-    } ${
-      allJournals.hasOwnProperty(nextMonthString)
+      } ${allJournals.hasOwnProperty(nextMonthString)
         ? allJournals[nextMonthString][
-            i +
-              ":" +
-              getMonthYearNumber(month + 1, currentYear).month +
-              ":" +
-              getMonthYearNumber(month + 1, currentYear).year
-          ]
+          i +
+          ":" +
+          getMonthYearNumber(month + 1, currentYear).month +
+          ":" +
+          getMonthYearNumber(month + 1, currentYear).year
+        ]
           ? "trackedDay"
           : ""
         : ""
-    }"
-  id="${
-    i +
-    ":" +
-    getMonthYearNumber(month + 1, currentYear).month +
-    ":" +
-    getMonthYearNumber(month + 1, currentYear).year
-  }">${i}</div>
+      }"
+  id="${i +
+      ":" +
+      getMonthYearNumber(month + 1, currentYear).month +
+      ":" +
+      getMonthYearNumber(month + 1, currentYear).year
+      }">${i}</div>
     `;
     dayContainer.innerHTML = daysDom;
     daysContainer.appendChild(dayContainer);
@@ -975,7 +980,7 @@ function refreshSelectedDayInfo() {
       for (let i = 0; i < selectedDayQuestionKeys.length; i++) {
         let question =
           allJournals[selectedMonthString][selectedDayString].questions[
-            selectedDayQuestionKeys[i]
+          selectedDayQuestionKeys[i]
           ];
         let value = "";
         if (question.emotes) {
@@ -993,15 +998,14 @@ function refreshSelectedDayInfo() {
           <div>
             ${question.lable}
           </div>
-          ${
-            question.time
+          ${question.time
               ? `
             <div class="selectedQuestionTime">
               ${getFormattedTime(question.time)}
             </div>
           `
               : ""
-          }
+            }
         </div>
         <div class="selectedQuestionAnswer">${value}</div>
       </div>
@@ -1604,7 +1608,7 @@ reportEditDoneBtn.addEventListener("mousedown", () => {
       editQuestions[NEWQUESTIONID] &&
       editQuestions[NEWQUESTIONID].id == NEWQUESTIONID
     ) {
-      warningPupup("Please Enter a valid ID", () => {}, true);
+      warningPupup("Please Enter a valid ID", () => { }, true);
     } else if (
       editQuestions[NEWQUESTIONID] &&
       editQuestions[NEWQUESTIONID].id != NEWQUESTIONID
@@ -1667,3 +1671,223 @@ addQuestionPopup
       addQuestion("large-text");
     }, 100);
   });
+
+// --- DRAG AND DROP LOGIC ---
+
+let isDragging = false;
+let currentDraggedItem = null;
+let dragPlaceholder = null;
+let dragOffsetY = 0;
+let lastMouseY = 0;
+let autoScrollSpeed = 0;
+let scrollInterval = null;
+let lastSwappedElement = null;
+let lastSwapTime = 0;
+const SWAP_COOLDOWN_MS = 200;
+
+const questionsContainerEl = document.getElementsByClassName("questionsContainer")[0];
+
+function handleDragStart(e) {
+  if (!editing) return;
+
+  if (e.target.closest('.detailedEditBtn') ||
+    e.target.closest('.detailedControlls') ||
+    e.target.closest('.detailedControllsContainer') ||
+    e.target.tagName === 'INPUT' ||
+    e.target.tagName === 'TEXTAREA') {
+    return;
+  }
+
+  const questionDiv = e.target.closest(".question");
+  if (!questionDiv) return;
+
+  isDragging = true;
+  currentDraggedItem = questionDiv;
+  lastSwappedElement = null;
+
+  const rect = currentDraggedItem.getBoundingClientRect();
+  const containerRect = questionsContainerEl.getBoundingClientRect();
+
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  dragOffsetY = clientY - rect.top;
+  lastMouseY = clientY;
+
+  // Create Placeholder
+  dragPlaceholder = document.createElement('div');
+  dragPlaceholder.classList.add('drag-placeholder');
+  dragPlaceholder.style.width = rect.width + "px";
+  dragPlaceholder.style.height = rect.height + "px";
+  dragPlaceholder.style.order = currentDraggedItem.style.order;
+  dragPlaceholder.style.marginBottom = "10px";
+
+  questionsContainerEl.appendChild(dragPlaceholder);
+
+  // Setup Dragged Item styles
+  currentDraggedItem.style.width = rect.width + "px";
+  currentDraggedItem.style.height = rect.height + "px";
+  currentDraggedItem.style.position = "absolute";
+  currentDraggedItem.style.zIndex = "1000";
+  currentDraggedItem.style.left = "20px";
+  currentDraggedItem.classList.add("dragging");
+
+  // Set initial position
+  updateDraggedItemPosition();
+
+  window.addEventListener("mousemove", handleDragMove, { passive: false });
+  window.addEventListener("touchmove", handleDragMove, { passive: false });
+  window.addEventListener("mouseup", handleDragEnd);
+  window.addEventListener("touchend", handleDragEnd);
+
+  startAutoScroll();
+}
+
+// Helper to keep the dragged item under the mouse, even during scroll
+function updateDraggedItemPosition() {
+  if (!currentDraggedItem) return;
+  const containerRect = questionsContainerEl.getBoundingClientRect();
+
+  // Calculate top relative to the container
+  let newTop = lastMouseY - containerRect.top - dragOffsetY;
+
+  // Boundary checks
+  const maxTop = containerRect.height - currentDraggedItem.offsetHeight;
+  if (newTop < 0) newTop = 0;
+  if (newTop > maxTop) newTop = maxTop;
+
+  currentDraggedItem.style.top = newTop + "px";
+}
+
+function handleDragMove(e) {
+  if (!isDragging || !currentDraggedItem) return;
+  e.preventDefault();
+
+  // Update global mouse position
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  lastMouseY = clientY;
+
+  updateDraggedItemPosition();
+
+  // Calculate Scroll Speed based on viewport proximity
+  const viewportHeight = window.innerHeight;
+  if (clientY < 100) {
+    autoScrollSpeed = -15; // Faster scroll up
+  } else if (clientY > viewportHeight - 100) {
+    autoScrollSpeed = 15; // Faster scroll down
+  } else {
+    autoScrollSpeed = 0;
+  }
+
+  checkSwap(lastMouseY);
+}
+
+function startAutoScroll() {
+  if (scrollInterval) clearInterval(scrollInterval);
+  scrollInterval = setInterval(() => {
+    if (autoScrollSpeed !== 0) {
+      window.scrollBy(0, autoScrollSpeed);
+      updateDraggedItemPosition();
+      checkSwap(lastMouseY);
+    }
+  }, 16);
+}
+
+function checkSwap(mouseY) {
+  // Get all siblings and SORT them visually by their order.
+  const siblings = Array.from(questionsContainerEl.children)
+    .filter(c => c !== currentDraggedItem && c !== dragPlaceholder && c.classList.contains('question'))
+    .sort((a, b) => parseInt(a.style.order) - parseInt(b.style.order));
+
+  const currentOrder = parseInt(dragPlaceholder.style.order);
+
+  // Find the visual index of the placeholder among sorted siblings
+  // We search for the first element that comes AFTER our placeholder
+  const indexBelow = siblings.findIndex(s => parseInt(s.style.order) > currentOrder);
+
+  let neighborAbove, neighborBelow;
+
+  if (indexBelow === -1) {
+    // We are at the bottom, so the neighbor above is the last element
+    neighborAbove = siblings[siblings.length - 1];
+    neighborBelow = null;
+  } else if (indexBelow === 0) {
+    // We are at the top
+    neighborAbove = null;
+    neighborBelow = siblings[0];
+  } else {
+    // We are in the middle
+    neighborAbove = siblings[indexBelow - 1];
+    neighborBelow = siblings[indexBelow];
+  }
+
+  const now = Date.now();
+
+  // Check Swap Up
+  if (neighborAbove && (lastSwappedElement !== neighborAbove || (now - lastSwapTime > SWAP_COOLDOWN_MS))) {
+    const box = neighborAbove.getBoundingClientRect();
+    // Swap if mouse crosses into the upper item's territory (bottom 30%)
+    if (mouseY < (box.bottom - box.height * 0.3)) {
+      swapOrders(dragPlaceholder, neighborAbove);
+      return;
+    }
+  }
+
+  // Check Swap Down
+  if (neighborBelow && (lastSwappedElement !== neighborBelow || (now - lastSwapTime > SWAP_COOLDOWN_MS))) {
+    const box = neighborBelow.getBoundingClientRect();
+    // Swap if mouse crosses into the lower item's territory (top 30%)
+    if (mouseY > (box.top + box.height * 0.3)) {
+      swapOrders(dragPlaceholder, neighborBelow);
+      return;
+    }
+  }
+}
+
+function swapOrders(item1, item2) {
+  const temp = item1.style.order;
+  item1.style.order = item2.style.order;
+  item2.style.order = temp;
+  lastSwappedElement = item2;
+  lastSwapTime = Date.now();
+}
+
+function handleDragEnd(e) {
+  if (!isDragging || !currentDraggedItem) return;
+
+  isDragging = false;
+  clearInterval(scrollInterval);
+  autoScrollSpeed = 0;
+  lastSwappedElement = null;
+
+  window.removeEventListener("mousemove", handleDragMove);
+  window.removeEventListener("touchmove", handleDragMove);
+  window.removeEventListener("mouseup", handleDragEnd);
+  window.removeEventListener("touchend", handleDragEnd);
+
+  // Apply Final Order
+  const finalOrder = dragPlaceholder.style.order;
+  currentDraggedItem.style.order = finalOrder;
+
+  dragPlaceholder.remove();
+  dragPlaceholder = null;
+
+  // Reset Styles
+  currentDraggedItem.classList.remove("dragging");
+  currentDraggedItem.style.position = "";
+  currentDraggedItem.style.top = "";
+  currentDraggedItem.style.left = "";
+  currentDraggedItem.style.width = "";
+  currentDraggedItem.style.height = "";
+  currentDraggedItem.style.zIndex = "";
+
+  // Sync Data Model
+  const allQuestions = Array.from(questionsContainerEl.children);
+  for (const q of allQuestions) {
+    // Find the ID associated with this DOM element
+    const id = Object.keys(questionsDom).find(key => questionsDom[key] === q);
+    if (id && editQuestions[id]) {
+      editQuestions[id].order = parseInt(q.style.order);
+    }
+  }
+
+  refreshQuestionStyling();
+}
