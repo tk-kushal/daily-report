@@ -6,10 +6,12 @@ import {
   getDoc,
   doc,
   setDoc,
+  deleteDoc,
 } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-firestore.js";
 const JOURNAL = "/",
   CALENDAR = "/calendar",
-  PROFILE = "/profile";
+  PROFILE = "/profile",
+  NOTES = "/notes";
 const NEWQUESTIONID = "newQuestionID";
 const questionsContainer =
   document.getElementsByClassName("questionsContainer")[0];
@@ -52,6 +54,16 @@ const themeBtn = document.getElementsByClassName("sunMoonContainer")[0];
 const sunMoon = document.getElementsByClassName("sunMoon")[0];
 const sunRays = document.getElementsByClassName("sunRays")[0];
 const moonSparkles = document.getElementsByClassName("moonSparkles")[0];
+// Notes DOM elements
+const notesBtn = document.getElementsByClassName("notesBtn")[0];
+const notesPageSection = document.getElementsByClassName("notesPage")[0];
+const addNoteBtn = document.getElementsByClassName("addNoteBtn")[0];
+const noteInputContainer = document.getElementsByClassName("noteInputContainer")[0];
+const noteInput = document.getElementsByClassName("noteInput")[0];
+const noteInputConfirm = document.getElementsByClassName("noteInputConfirm")[0];
+const notesList = document.getElementsByClassName("notesList")[0];
+const notesPageList = document.getElementsByClassName("notesPageList")[0];
+const notesFilterBtns = document.getElementsByClassName("notesFilterBtn");
 const themes = {
   Dark: {
     background: "#222222",
@@ -96,6 +108,9 @@ let currentUser = null;
 let uid = null;
 let usersCollection = null;
 let allJournals = {};
+let allNotes = {}; // { noteId: { id, text, createdAt, status, archivedAt } }
+let notesLastModified = 0;
+let currentNotesFilter = "active";
 let overallDate = new Date();
 let todaysDate = overallDate.getDate();
 let todaysMonth = overallDate.getMonth();
@@ -226,6 +241,7 @@ auth.onAuthStateChanged((user) => {
       }
     });
     getdocuments(todaysMonthString);
+    loadNotesFromFirestore();
     loadingStop();
   } else {
     loadingStop();
@@ -795,19 +811,24 @@ function updateView(view) {
       reportBtn.classList.add("selected");
       calanderBtn.classList.remove("selected");
       userBtn.classList.remove("selected");
+      notesBtn.classList.remove("selected");
       reportSection.style.display = "block";
       calanderSection.style.display = "none";
       profileSection.style.display = "none";
+      notesPageSection.style.display = "none";
       updateReportSection();
+      renderNotesBoardList();
       break;
     case CALENDAR:
       title.innerText = "Calendar";
       calanderBtn.classList.add("selected");
       reportBtn.classList.remove("selected");
       userBtn.classList.remove("selected");
+      notesBtn.classList.remove("selected");
       reportSection.style.display = "none";
       calanderSection.style.display = "block";
       profileSection.style.display = "none";
+      notesPageSection.style.display = "none";
       updateCalander();
       break;
     case PROFILE:
@@ -815,9 +836,23 @@ function updateView(view) {
       userBtn.classList.add("selected");
       reportBtn.classList.remove("selected");
       calanderBtn.classList.remove("selected");
+      notesBtn.classList.remove("selected");
       reportSection.style.display = "none";
       calanderSection.style.display = "none";
       profileSection.style.display = "block";
+      notesPageSection.style.display = "none";
+      break;
+    case NOTES:
+      title.innerText = "Notes";
+      notesBtn.classList.add("selected");
+      reportBtn.classList.remove("selected");
+      calanderBtn.classList.remove("selected");
+      userBtn.classList.remove("selected");
+      reportSection.style.display = "none";
+      calanderSection.style.display = "none";
+      profileSection.style.display = "none";
+      notesPageSection.style.display = "block";
+      renderNotesPageList();
       break;
     default:
       break;
@@ -832,8 +867,8 @@ function populateCalander(month, year) {
   daysContainer.innerHTML = "";
   let daysDom = "";
   let leapYear = isLeapYear(year);
-  let prevMonthDays = getDaysInMonth(leapYear, month - 1);
-  let daysInMonth = getDaysInMonth(leapYear, month);
+  let prevMonthDays = getDaysInMonth(month - 1, year);
+  let daysInMonth = getDaysInMonth(month, year);
   let firstDateDay = getDateDay(1, month, year);
   let lastDateDay = getDateDay(daysInMonth, month, year);
   let currentMonthString = month + ":" + year;
@@ -1016,96 +1051,25 @@ function refreshSelectedDayInfo() {
     } else {
       questionsContainer.innerHTML = "";
     }
+    // Render notes for the selected day
+    renderSelectedDayNotes(questionsContainer, selectedDate, selectedMonth, selectedYear);
   } catch (error) {
     // console.error(error);
     questionsContainer.innerHTML = "";
   }
 }
 function isLeapYear(year) {
-  let leapYear = false;
-  if (year % 100 == 0) {
-    if (year % 400 == 0) {
-      leapYear = true;
-    }
-  } else if (year % 4 == 0) {
-    leapYear = true;
-  }
-  return leapYear;
+  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
 function getDateDay(date, month, year) {
-  let ReferenceYear = 2023;
-  let YearsFirstDay = 0;
-  let yearOffset = year - ReferenceYear;
-  let daysOffset = 0;
-  let day = 0;
-  if (year < ReferenceYear) {
-    let leapYearsInBetween = 0;
-    for (let i = year; i < ReferenceYear; i++) {
-      if (isLeapYear(i)) {
-        leapYearsInBetween++;
-      }
-    }
-    yearOffset = yearOffset - leapYearsInBetween;
-  } else if (year > ReferenceYear) {
-    let leapYearsInBetween = 0;
-    for (let i = ReferenceYear; i < year; i++) {
-      if (isLeapYear(i)) {
-        leapYearsInBetween++;
-      }
-    }
-    yearOffset = yearOffset + leapYearsInBetween;
-  }
-  if (yearOffset > 0) {
-    YearsFirstDay = yearOffset % 7;
-  }
-  if (yearOffset < 0) {
-    YearsFirstDay = yearOffset % 7;
-    if (yearOffset % 7 < 0) {
-      YearsFirstDay = 7 + (yearOffset % 7);
-    }
-  }
-  for (let i = 0; i < month; i++) {
-    daysOffset += getDaysInMonth(isLeapYear(year), i);
-  }
-  daysOffset += date - 1;
-  day = (daysOffset + YearsFirstDay) % 7;
-  return day;
+  return new Date(year, month, date).getDay();
 }
 function getMonthYearNumber(month, year) {
-  if (month < 0) {
-    month = 12 + month;
-    year--;
-  } else if (month > 11) {
-    month = month - 10;
-    year++;
-  }
-  return { month, year };
+  const d = new Date(year, month);
+  return { month: d.getMonth(), year: d.getFullYear() };
 }
-function getDaysInMonth(leapYear, month) {
-  if (month < 0) {
-    month = 12 + month;
-  } else if (month > 11) {
-    month = month - 10;
-  }
-  if (month <= 6) {
-    if (month % 2 == 0) {
-      return 31;
-    } else if (month == 1 && leapYear) {
-      return 29;
-    } else if (month == 1) {
-      return 28;
-    } else {
-      return 30;
-    }
-  } else if (month <= 11) {
-    if (month % 2 == 0) {
-      return 30;
-    } else {
-      return 31;
-    }
-  } else {
-    return 0;
-  }
+function getDaysInMonth(month, year) {
+  return new Date(year, month + 1, 0).getDate();
 }
 function getMonth(month) {
   switch (month) {
@@ -1565,6 +1529,23 @@ userBtn.addEventListener("mousedown", (e) => {
     });
   }
 });
+notesBtn.addEventListener("mousedown", (e) => {
+  if (!editing) {
+    cancleEdit();
+    windowNavigation(NOTES, "");
+    hidePopup();
+    updateView(NOTES);
+  } else {
+    warningPupup("Changes will not be saved Cancle?", (result) => {
+      if (result) {
+        cancleEdit();
+        windowNavigation(NOTES, "");
+        updateView(NOTES);
+        hidePopup();
+      }
+    });
+  }
+});
 prevMonthButton.addEventListener("mousedown", () => {
   monthChange("previous");
 });
@@ -1671,6 +1652,368 @@ addQuestionPopup
       addQuestion("large-text");
     }, 100);
   });
+
+// ========== NOTES SYSTEM ==========
+
+// Load notes from localStorage on startup
+(function loadNotesFromLocalStorage() {
+  try {
+    const cached = JSON.parse(localStorage.getItem("notes"));
+    if (cached && typeof cached === "object") {
+      allNotes = cached;
+    }
+    notesLastModified = parseInt(localStorage.getItem("notes_lastModified") || "0");
+  } catch (e) {
+    allNotes = {};
+    notesLastModified = 0;
+  }
+  renderNotesBoardList();
+})();
+
+function saveNotesToLocalStorage() {
+  localStorage.setItem("notes", JSON.stringify(allNotes));
+  localStorage.setItem("notes_lastModified", String(notesLastModified));
+}
+
+// --- Firestore Notes Sync ---
+function getNotesCollectionName() {
+  return uid + "_notes";
+}
+
+function loadNotesFromFirestore() {
+  if (!uid) return;
+  const colName = getNotesCollectionName();
+  // First check the _updated doc
+  getDoc(doc(db, colName, "_updated")).then((snapshot) => {
+    const data = snapshot.data();
+    const remoteLastModified = data ? (data.lastModified || 0) : 0;
+    if (remoteLastModified > notesLastModified) {
+      // Fetch all notes
+      getDocs(collection(db, colName)).then((querySnapshot) => {
+        allNotes = {};
+        querySnapshot.forEach((docSnap) => {
+          if (docSnap.id === "_updated") return;
+          const noteData = docSnap.data();
+          allNotes[noteData.id] = noteData;
+        });
+        notesLastModified = remoteLastModified;
+        saveNotesToLocalStorage();
+        renderNotesBoardList();
+        if (currentView === NOTES) renderNotesPageList();
+      });
+    }
+  }).catch((e) => console.log("Notes sync error:", e));
+}
+
+function saveNoteToFirestore(note) {
+  if (!uid) return;
+  const colName = getNotesCollectionName();
+  const now = Date.now();
+  notesLastModified = now;
+  saveNotesToLocalStorage();
+  setDoc(doc(db, colName, note.id), note).catch((e) => console.log("Note save error:", e));
+  setDoc(doc(db, colName, "_updated"), { lastModified: now }).catch((e) => console.log("Updated marker save error:", e));
+}
+
+function deleteNoteFromFirestore(noteId) {
+  if (!uid) return;
+  const colName = getNotesCollectionName();
+  const now = Date.now();
+  notesLastModified = now;
+  saveNotesToLocalStorage();
+  deleteDoc(doc(db, colName, noteId)).catch((e) => console.log("Note delete error:", e));
+  setDoc(doc(db, colName, "_updated"), { lastModified: now }).catch((e) => console.log("Updated marker save error:", e));
+}
+
+// --- CRUD ---
+function addNote(text) {
+  if (!text || !text.trim()) return;
+  const now = Date.now();
+  const note = {
+    id: "note_" + now,
+    text: text.trim(),
+    createdAt: now,
+    status: "active",
+    archivedAt: null,
+  };
+  allNotes[note.id] = note;
+  saveNotesToLocalStorage();
+  saveNoteToFirestore(note);
+  renderNotesBoardList();
+  if (currentView === NOTES) renderNotesPageList();
+}
+
+function archiveNote(noteId) {
+  const note = allNotes[noteId];
+  if (!note) return;
+  note.status = "archived";
+  note.archivedAt = Date.now();
+  allNotes[noteId] = note;
+  saveNotesToLocalStorage();
+  saveNoteToFirestore(note);
+  // Animate out then re-render
+  const el = document.querySelector(`[data-note-id="${noteId}"]`);
+  if (el) {
+    el.classList.add("noteArchiving");
+    setTimeout(() => {
+      renderNotesBoardList();
+      if (currentView === NOTES) renderNotesPageList();
+    }, 300);
+  } else {
+    renderNotesBoardList();
+    if (currentView === NOTES) renderNotesPageList();
+  }
+}
+
+function deleteNote(noteId) {
+  warningPupup("Delete this note?", (confirmed) => {
+    if (confirmed) {
+      delete allNotes[noteId];
+      saveNotesToLocalStorage();
+      deleteNoteFromFirestore(noteId);
+      renderNotesBoardList();
+      if (currentView === NOTES) renderNotesPageList();
+    }
+  });
+}
+
+// --- Rendering: Journal page notes board ---
+function createNoteItemElement(note, showDate = false) {
+  const item = document.createElement("div");
+  item.classList.add("noteItem");
+  item.dataset.noteId = note.id;
+
+  const isArchived = note.status === "archived";
+
+  // Checkbox (only for active notes)
+  if (!isArchived) {
+    const checkbox = document.createElement("div");
+    checkbox.classList.add("noteCheckbox");
+    checkbox.innerHTML = '<i class="fa-solid fa-check"></i>';
+    checkbox.addEventListener("mousedown", () => archiveNote(note.id));
+    item.appendChild(checkbox);
+  } else {
+    const statusIcon = document.createElement("div");
+    statusIcon.classList.add("noteCheckbox");
+    statusIcon.style.borderColor = "var(--primary)";
+    statusIcon.style.background = "var(--primaryTransparent)";
+    statusIcon.innerHTML = '<i class="fa-solid fa-check" style="opacity:1"></i>';
+    statusIcon.style.pointerEvents = "none";
+    item.appendChild(statusIcon);
+  }
+
+  // Text
+  const textEl = document.createElement("div");
+  textEl.classList.add("noteText");
+  if (isArchived) textEl.classList.add("noteTextArchived");
+  textEl.textContent = note.text;
+  item.appendChild(textEl);
+
+  // Date (optional)
+  if (showDate) {
+    const dateEl = document.createElement("div");
+    dateEl.classList.add("noteDate");
+    const d = new Date(note.createdAt);
+    dateEl.textContent = d.getDate() + " " + getMonth(d.getMonth());
+    item.appendChild(dateEl);
+  }
+
+  // Delete
+  const deleteBtn = document.createElement("div");
+  deleteBtn.classList.add("noteDelete");
+  deleteBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+  deleteBtn.addEventListener("mousedown", () => deleteNote(note.id));
+  item.appendChild(deleteBtn);
+
+  return item;
+}
+
+function renderNotesBoardList() {
+  notesList.innerHTML = "";
+  // Get only active notes for the board, sorted newest first
+  const activeNotes = Object.values(allNotes)
+    .filter((n) => n.status === "active")
+    .sort((a, b) => b.createdAt - a.createdAt);
+
+  for (const note of activeNotes) {
+    notesList.appendChild(createNoteItemElement(note, false));
+  }
+}
+
+// --- Rendering: Full notes page (grouped by month → day) ---
+function renderNotesPageList() {
+  notesPageList.innerHTML = "";
+  let filteredNotes = Object.values(allNotes);
+  if (currentNotesFilter === "active") {
+    filteredNotes = filteredNotes.filter((n) => n.status === "active");
+  } else if (currentNotesFilter === "archived") {
+    filteredNotes = filteredNotes.filter((n) => n.status === "archived");
+  }
+  // Sort newest first
+  filteredNotes.sort((a, b) => b.createdAt - a.createdAt);
+
+  if (filteredNotes.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.textAlign = "center";
+    empty.style.padding = "40px 0";
+    empty.style.opacity = "0.4";
+    empty.style.fontSize = "18px";
+    empty.textContent = "No notes";
+    notesPageList.appendChild(empty);
+    return;
+  }
+
+  // Group by month-year
+  const groups = {};
+  for (const note of filteredNotes) {
+    const d = new Date(note.createdAt);
+    const monthKey = d.getMonth() + ":" + d.getFullYear();
+    if (!groups[monthKey]) groups[monthKey] = {};
+    const dayKey = d.getDate();
+    if (!groups[monthKey][dayKey]) groups[monthKey][dayKey] = [];
+    groups[monthKey][dayKey].push(note);
+  }
+
+  // Render groups (already sorted by note order within)
+  const monthKeys = Object.keys(groups);
+  // Sort month keys newest first
+  monthKeys.sort((a, b) => {
+    const [ma, ya] = a.split(":").map(Number);
+    const [mb, yb] = b.split(":").map(Number);
+    if (ya !== yb) return yb - ya;
+    return mb - ma;
+  });
+
+  for (const mk of monthKeys) {
+    const [month, year] = mk.split(":").map(Number);
+    const monthGroup = document.createElement("div");
+    monthGroup.classList.add("notesMonthGroup");
+
+    const monthLabel = document.createElement("div");
+    monthLabel.classList.add("notesMonthLabel");
+    monthLabel.textContent = getMonth(month) + " " + year;
+    monthGroup.appendChild(monthLabel);
+
+    // Sort days newest first
+    const dayKeys = Object.keys(groups[mk]).map(Number).sort((a, b) => b - a);
+
+    for (const dk of dayKeys) {
+      const dayGroup = document.createElement("div");
+      dayGroup.classList.add("notesDayGroup");
+
+      const dayLabel = document.createElement("div");
+      dayLabel.classList.add("notesDayLabel");
+      dayLabel.textContent = dk + " " + getMonth(month);
+      dayGroup.appendChild(dayLabel);
+
+      const dayItems = document.createElement("div");
+      dayItems.classList.add("notesDayItems");
+
+      for (const note of groups[mk][dk]) {
+        dayItems.appendChild(createNoteItemElement(note, false));
+      }
+
+      dayGroup.appendChild(dayItems);
+      monthGroup.appendChild(dayGroup);
+    }
+
+    notesPageList.appendChild(monthGroup);
+  }
+}
+
+// --- Rendering: Calendar selected day notes ---
+function renderSelectedDayNotes(container, day, month, year) {
+  // Remove any previous notes section
+  const prev = container.parentElement.querySelector(".selectedDayNotesContainer");
+  if (prev) prev.remove();
+
+  // Find notes for this date
+  const dayNotes = Object.values(allNotes).filter((n) => {
+    const d = new Date(n.createdAt);
+    return d.getDate() === day && d.getMonth() === month && d.getFullYear() === year;
+  });
+
+  if (dayNotes.length === 0) return;
+
+  dayNotes.sort((a, b) => a.createdAt - b.createdAt);
+
+  const notesContainer = document.createElement("div");
+  notesContainer.classList.add("selectedDayNotesContainer");
+
+  const label = document.createElement("div");
+  label.classList.add("selectedDayNotesLabel");
+  label.textContent = "📝 Notes";
+  notesContainer.appendChild(label);
+
+  for (const note of dayNotes) {
+    const noteEl = document.createElement("div");
+    noteEl.classList.add("selectedDayNoteItem");
+
+    const statusEl = document.createElement("div");
+    statusEl.classList.add("selectedDayNoteStatus");
+    statusEl.textContent = note.status === "archived" ? "✓" : "○";
+    noteEl.appendChild(statusEl);
+
+    const textEl = document.createElement("div");
+    textEl.classList.add("selectedDayNoteText");
+    if (note.status === "archived") textEl.classList.add("archived");
+    textEl.textContent = note.text;
+    noteEl.appendChild(textEl);
+
+    notesContainer.appendChild(noteEl);
+  }
+
+  container.parentElement.appendChild(notesContainer);
+}
+
+// --- Notes Board Event Handlers ---
+addNoteBtn.addEventListener("mousedown", () => {
+  if (noteInputContainer.classList.contains("hidden")) {
+    noteInputContainer.classList.remove("hidden");
+    addNoteBtn.classList.add("noteInputOpen");
+    setTimeout(() => noteInput.focus(), 100);
+  } else {
+    noteInputContainer.classList.add("hidden");
+    addNoteBtn.classList.remove("noteInputOpen");
+    noteInput.value = "";
+  }
+});
+
+noteInputConfirm.addEventListener("mousedown", () => {
+  setTimeout(() => {
+    const text = noteInput.value;
+    if (text.trim()) {
+      addNote(text);
+      noteInput.value = "";
+      noteInput.focus();
+    }
+  }, 100);
+});
+
+noteInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const text = noteInput.value;
+    if (text.trim()) {
+      addNote(text);
+      noteInput.value = "";
+    }
+  }
+});
+
+// --- Notes Page Filter Handlers ---
+for (let i = 0; i < notesFilterBtns.length; i++) {
+  notesFilterBtns[i].addEventListener("mousedown", () => {
+    setTimeout(() => {
+      for (let j = 0; j < notesFilterBtns.length; j++) {
+        notesFilterBtns[j].classList.remove("notesFilterActive");
+      }
+      notesFilterBtns[i].classList.add("notesFilterActive");
+      currentNotesFilter = notesFilterBtns[i].dataset.filter;
+      renderNotesPageList();
+    }, 100);
+  });
+}
 
 // --- DRAG AND DROP LOGIC ---
 

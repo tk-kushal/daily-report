@@ -102,6 +102,9 @@
         <div class="calanderBtn centre">
           <i class="fa-solid fa-calendar-days cetner"></i>
         </div>
+        <div class="notesBtn centre">
+          <i class="fa-solid fa-note-sticky"></i>
+        </div>
         <div class="userBtn centre">
           <div id="profileIcon">
             <i class="fa-solid fa-user"></i>
@@ -130,11 +133,22 @@
   </div>
   <div class="main">
     <div class="report" style="display: none">
-      <div class="daysQuote">
-        <span class="quote">
-          " NOTHING IS IMPOSSIBLE. THE WORD ITSELF SAYS 'I'M POSSIBLE! "
-        </span>
-        <div class="author">-Audrey Hepburn</div>
+      <div class="notesBoard">
+        <div class="notesBoardHeader">
+          <div class="notesBoardTitle">Notes</div>
+          <div class="notesBoardControls">
+            <div class="addNoteBtn ripple-button">
+              <i class="fa-solid fa-plus"></i>
+            </div>
+          </div>
+        </div>
+        <div class="noteInputContainer hidden">
+          <input type="text" class="noteInput" placeholder="Write a note..." />
+          <div class="noteInputConfirm ripple-button">
+            <i class="fa-solid fa-check"></i>
+          </div>
+        </div>
+        <div class="notesList"></div>
       </div>
 
       <div class="report-controlls">
@@ -269,6 +283,23 @@
         </div>
         <div class="loginBtn ripple-button" style="display: none">Login</div>
       </div>
+    </div>
+    <div class="notesPage" style="display: none">
+      <div class="notesPageHeader">
+        <div class="notesPageTitle">All Notes</div>
+        <div class="notesPageControls">
+          <div class="notesFilterBtn ripple-button notesFilterActive" data-filter="active">
+            Active
+          </div>
+          <div class="notesFilterBtn ripple-button" data-filter="archived">
+            Archived
+          </div>
+          <div class="notesFilterBtn ripple-button" data-filter="all">
+            All
+          </div>
+        </div>
+      </div>
+      <div class="notesPageList"></div>
     </div>
   </div>
 

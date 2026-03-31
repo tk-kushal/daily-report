@@ -931,6 +931,15 @@ input[type="text"].emojiInput {
     color: var(--textColor);
     cursor: auto;
   }
+  .addNoteBtn:hover,
+  .noteInputConfirm:hover {
+    background-color: var(--primary);
+    color: var(--textInvert);
+    border-radius: 20%;
+  }
+  .notesFilterBtn:hover {
+    background: var(--primaryTransparent);
+  }
 }
 
 .sunMoon {
@@ -1224,6 +1233,351 @@ input[type="text"].emojiInput {
   100% {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/* ========== NOTES SYSTEM ========== */
+
+/* --- Notes Board (Journal page) --- */
+.notesBoard {
+  width: 100%;
+  font-weight: 500;
+  background-color: var(--secondaryBackgroundTransparent);
+  max-width: 1000px;
+  border-radius: 10px;
+  padding: 20px;
+  box-sizing: border-box;
+  border: 1px solid var(--lightBorder);
+  margin-bottom: 20px;
+}
+
+.notesBoardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.notesBoardTitle {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.notesBoardControls {
+  display: flex;
+  align-items: center;
+}
+
+.addNoteBtn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  border: 1px solid var(--lightBorder);
+  background: var(--secondaryBackgroundTransparent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 500ms;
+  transition-property: background-color, border-radius, color, transform;
+}
+
+.addNoteBtn.noteInputOpen {
+  transform: rotate(45deg);
+}
+
+/* --- Note Input --- */
+.noteInputContainer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  transition: all 200ms linear;
+}
+
+.noteInputContainer.hidden {
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.noteInput {
+  flex: 1;
+  font-size: 16px !important;
+  padding: 12px 16px !important;
+}
+
+.noteInputConfirm {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 36px;
+  height: 36px;
+  font-size: 16px;
+  border: 1px solid var(--lightBorder);
+  background: var(--primaryTransparent);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 300ms;
+  transition-property: background-color, border-radius;
+}
+
+/* --- Notes List --- */
+.notesList {
+  display: flex;
+  flex-direction: column;
+  max-height: 300px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.notesList:empty::after {
+  content: "No notes yet";
+  display: block;
+  text-align: center;
+  padding: 20px 0 10px;
+  opacity: 0.4;
+  font-size: 16px;
+}
+
+.noteItem {
+  display: flex;
+  align-items: flex-start;
+  padding: 10px 5px;
+  border-bottom: 1px solid var(--background);
+  gap: 10px;
+  animation: noteSlideIn 300ms ease forwards;
+  transition: opacity 300ms, transform 300ms;
+}
+
+.noteItem:last-child {
+  border-bottom: none;
+}
+
+.noteItem.noteArchiving {
+  opacity: 0;
+  transform: translateX(-20px);
+  pointer-events: none;
+}
+
+.noteCheckbox {
+  min-width: 22px;
+  height: 22px;
+  border: 2px solid var(--secondaryText);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 300ms;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.noteCheckbox:hover {
+  border-color: var(--primary);
+  background: var(--primaryTransparent);
+}
+
+.noteCheckbox i {
+  font-size: 10px;
+  opacity: 0;
+  transition: 200ms;
+}
+
+.noteCheckbox:hover i {
+  opacity: 0.6;
+}
+
+.noteText {
+  flex: 1;
+  font-size: 16px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.noteText.noteTextArchived {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.noteDelete {
+  min-width: 28px;
+  height: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  opacity: 0.3;
+  transition: 300ms;
+  flex-shrink: 0;
+}
+
+.noteDelete:hover {
+  opacity: 1;
+  color: #ff4444;
+  background: rgba(255, 68, 68, 0.1);
+}
+
+.noteDate {
+  font-size: 12px;
+  opacity: 0.4;
+  white-space: nowrap;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+@keyframes noteSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Full Notes Page (4th tab) --- */
+.notesPage {
+  width: 100%;
+}
+
+.notesPageHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.notesPageTitle {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.notesPageControls {
+  display: flex;
+  gap: 6px;
+}
+
+.notesFilterBtn {
+  position: relative;
+  padding: 6px 16px;
+  font-size: 14px;
+  border-radius: 20px;
+  background: var(--secondaryBackgroundTransparent);
+  border: 1px solid var(--lightBorder);
+  cursor: pointer;
+  transition: 300ms;
+  user-select: none;
+}
+
+.notesFilterBtn.notesFilterActive {
+  background: var(--primaryTransparent);
+  border-color: var(--primary);
+}
+
+.notesPageList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.notesMonthGroup {
+  width: 100%;
+  background-color: var(--secondaryBackgroundTransparent);
+  border-radius: 10px;
+  border: 1px solid var(--lightBorder);
+  padding: 15px 20px;
+  box-sizing: border-box;
+}
+
+.notesMonthLabel {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+
+.notesDayGroup {
+  margin-bottom: 10px;
+}
+
+.notesDayGroup:last-child {
+  margin-bottom: 0;
+}
+
+.notesDayLabel {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.5;
+  margin-bottom: 5px;
+  padding-left: 5px;
+}
+
+.notesDayItems {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Calendar day notes --- */
+.selectedDayNotesContainer {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.selectedDayNotesLabel {
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 0.5;
+  margin: 10px 0 5px;
+}
+
+.selectedDayNoteItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 16px;
+}
+
+.selectedDayNoteStatus {
+  font-size: 12px;
+  min-width: 16px;
+}
+
+.selectedDayNoteText {
+  flex: 1;
+  line-height: 1.4;
+}
+
+.selectedDayNoteText.archived {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* --- Responsive --- */
+@media screen and (max-width: 600px) {
+  .notesBoard {
+    padding: 15px 10px;
+  }
+  .notesList {
+    max-height: 250px;
+  }
+  .notesMonthGroup {
+    padding: 12px 14px;
   }
 }
 
